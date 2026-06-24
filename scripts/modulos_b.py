@@ -336,40 +336,47 @@ M12 = [
 # --- 13 Machine Learning ----------------------------------------------------
 M13 = [
     md(
-        "# 13 · Introducción al Machine Learning 🐧\n\n"
+        "# 13 · Introducción al Machine Learning 🌸\n\n"
         "El **machine learning** consiste en que un programa **aprenda** a partir de "
-        "ejemplos, en vez de seguir reglas escritas a mano. Haremos el ejemplo clásico: "
-        "**clasificar pingüinos** según sus medidas.\n\n"
-        "Usaremos **scikit-learn**. Lo instalamos en el navegador (puede tardar unos segundos):"
+        "ejemplos, en vez de seguir reglas escritas a mano. Haremos el ejemplo más clásico "
+        "de todos: **clasificar flores de iris (lirios)** según las medidas de sus pétalos "
+        "y sépalos.\n\n"
+        "Este conjunto de datos, *Iris*, es famosísimo y viene **incluido en scikit-learn**: "
+        "no hay que descargar nada. Instalamos scikit-learn (puede tardar unos segundos):"
     ),
     code("%pip install scikit-learn"),
-    md("## 1. Cargar y mirar los datos"),
+    md(
+        "## 1. Cargar y mirar los datos\n\n"
+        "Cargamos el conjunto directamente desde scikit-learn. Con `as_frame=True` lo "
+        "recibimos como una tabla de Pandas, que ya sabemos manejar."
+    ),
     code(
-        "import pandas as pd\n\n"
-        'df = pd.read_csv("datos/pinguinos.csv")\n'
+        "from sklearn.datasets import load_iris\n\n"
+        "iris = load_iris(as_frame=True)\n"
+        "df = iris.frame          # la tabla completa\n"
+        'print("Especies:", list(iris.target_names))\n'
         "print(df.shape)\n"
         "df.head()"
     ),
+    md(
+        "Cada fila es una flor. Las 4 primeras columnas son medidas (en cm) del **sépalo** "
+        "y del **pétalo**; la columna `target` es la especie, codificada como número "
+        "(0, 1 o 2)."
+    ),
     code(
-        "# ¿Cuántos pingüinos de cada especie?\n"
-        'df["especie"].value_counts()'
+        "# ¿Cuántas flores de cada especie?\n"
+        'df["target"].value_counts()'
     ),
     md(
         "## 2. Separar las medidas (X) y lo que queremos predecir (y)\n\n"
-        "- **X** = las características numéricas (medidas del pingüino).\n"
-        "- **y** = la etiqueta a predecir (la especie)."
+        "- **X** = las 4 medidas de cada flor (las características).\n"
+        "- **y** = la especie a predecir (0, 1 o 2)."
     ),
     code(
-        "caracteristicas = [\n"
-        '    "longitud_pico_mm",\n'
-        '    "profundidad_pico_mm",\n'
-        '    "longitud_aleta_mm",\n'
-        '    "masa_g",\n'
-        "]\n"
-        "X = df[caracteristicas]\n"
-        'y = df["especie"]\n'
-        "print(X.head())\n"
-        "print(y.head())"
+        "X = iris.data       # las 4 medidas (un DataFrame)\n"
+        "y = iris.target     # la especie (0, 1, 2)\n"
+        "print(list(X.columns))\n"
+        "X.head()"
     ),
     md(
         "## 3. Entrenar y evaluar\n\n"
@@ -390,41 +397,35 @@ M13 = [
         'print(f"Acierto sobre datos nuevos: {acierto*100:.1f} %")'
     ),
     md(
-        "## 4. Predecir un pingüino nuevo\n\n"
-        "Le damos las medidas de un pingüino desconocido y el modelo adivina la especie:"
+        "## 4. Predecir una flor nueva\n\n"
+        "Le damos las 4 medidas de una flor desconocida y el modelo adivina la especie. "
+        "Construimos la fila con los mismos nombres de columna que aprendió el modelo:"
     ),
     code(
-        "import pandas as pd\n"
-        "nuevo = pd.DataFrame([{\n"
-        '    "longitud_pico_mm": 46.0,\n'
-        '    "profundidad_pico_mm": 15.0,\n'
-        '    "longitud_aleta_mm": 215,\n'
-        '    "masa_g": 5000,\n'
-        "}])\n"
-        'print("Especie predicha:", modelo.predict(nuevo)[0])'
+        "import pandas as pd\n\n"
+        "# longitud y anchura de sépalo, longitud y anchura de pétalo (cm)\n"
+        "nueva = pd.DataFrame([[5.1, 3.5, 1.4, 0.2]], columns=iris.feature_names)\n"
+        "indice = modelo.predict(nueva)[0]\n"
+        'print("Especie predicha:", iris.target_names[indice])'
     ),
     md(
-        "🔧 **Os toca:** cambiad las medidas del pingüino nuevo (por ejemplo un pico corto, "
-        "`longitud_pico_mm = 38`, aleta `185`, masa `3700`) y ved qué especie predice."
+        "🔧 **Os toca:** cambiad las medidas (por ejemplo unos pétalos grandes: "
+        "`[6.5, 3.0, 5.5, 2.0]`) y ved qué especie predice el modelo."
     ),
     ex(
         "import pandas as pd\n# Vuestro código aquí\n",
         "import pandas as pd\n"
-        "nuevo = pd.DataFrame([{\n"
-        '    "longitud_pico_mm": 38.0,\n'
-        '    "profundidad_pico_mm": 18.5,\n'
-        '    "longitud_aleta_mm": 185,\n'
-        '    "masa_g": 3700,\n'
-        "}])\n"
-        'print("Especie predicha:", modelo.predict(nuevo)[0])',
+        "nueva = pd.DataFrame([[6.5, 3.0, 5.5, 2.0]], columns=iris.feature_names)\n"
+        "indice = modelo.predict(nueva)[0]\n"
+        'print("Especie predicha:", iris.target_names[indice])',
     ),
     md(
         "## 💡 Lo que habéis aprendido\n"
+        "- scikit-learn trae conjuntos de datos reales listos (`load_iris`, `load_wine`...).\n"
         "- El modelo **aprende** de ejemplos (`fit`) y luego **predice** (`predict`).\n"
         "- Separar **entrenamiento** y **prueba** evita autoengañarse.\n"
         "- `accuracy_score` mide el porcentaje de aciertos.\n"
-        "- Esto es solo la punta del iceberg: hay muchos modelos y técnicas.\n\n"
-        "> Nota: este conjunto de pingüinos es una versión simplificada con fines didácticos."
+        "- Esto es solo la punta del iceberg: hay muchos modelos y técnicas."
     ),
 ]
 

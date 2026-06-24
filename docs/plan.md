@@ -30,7 +30,7 @@ docs/plan.md              # FR — ce document
 content/
   00_bienvenida.ipynb … 15_proximos_pasos.ipynb
   soluciones/NN_*.ipynb   # un corrigé par module
-  datos/                  # pinguinos.csv, materiales.csv, ejemplo_obra.html
+  datos/                  # materiales.csv, ejemplo_obra.html
 scripts/build_notebooks.py   # générateur (source de vérité des notebooks)
 ```
 
@@ -58,7 +58,7 @@ scripts/build_notebooks.py   # générateur (source de vérité des notebooks)
 | 10 | pandas | `DataFrame`, lire `materiales.csv`, filtrer, grouper |
 | 11 | visualizacion | matplotlib + `df.plot` : barres, courbes, histogrammes, nuages |
 | 12 | simulacion | Monte Carlo : flèche d'une poutre avec `E` aléatoire, proba de dépassement |
-| 13 | machine_learning | scikit-learn : classification des pingouins (`pinguinos.csv`) |
+| 13 | machine_learning | scikit-learn : classification des fleurs d'iris (`load_iris`, jeu intégré) |
 | 14 | web_scraping | BeautifulSoup sur `ejemplo_obra.html` embarqué |
 
 ### Anexo

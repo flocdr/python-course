@@ -36,7 +36,7 @@ Haz doble clic en `00_bienvenida.ipynb` para empezar.
 | 10 | Pandas | Trabajar con tablas de datos |
 | 11 | Visualización | Crear gráficos |
 | 12 | Simulación | Método de Monte Carlo |
-| 13 | Machine Learning | Clasificar pingüinos 🐧 |
+| 13 | Machine Learning | Clasificar flores de iris 🌸 |
 | 14 | Web scraping | Extraer datos de una página web |
 
 ### Anexo
