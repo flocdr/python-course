@@ -109,38 +109,111 @@ M10 = [
         "print(list(df.columns))\n"
         "df.head(3)"
     ),
-    md("## Seleccionar una columna y filtrar filas"),
+    md(
+        "## Resumen estadístico\n\n"
+        "`.describe()` calcula de golpe media, mínimo, máximo, etc. de las columnas "
+        "numéricas. `.dtypes` muestra el tipo de cada columna."
+    ),
     code(
         "import pandas as pd\n"
         'df = pd.read_csv("datos/materiales.csv")\n\n'
-        '# Una columna:\n'
-        'print(df["material"].tolist())\n\n'
-        '# Filas que cumplen una condición:\n'
-        'acabados = df[df["categoria"] == "acabado"]\n'
-        "acabados"
+        "print(df.dtypes)\n"
+        "df.describe()"
     ),
     md(
-        "## Crear una columna calculada\n\n"
-        "Calculemos el **coste** de cada material (`precio_unitario * cantidad`):"
+        "## Seleccionar columnas y filas\n\n"
+        "- Una columna: `df[\"material\"]`. Varias: `df[[\"material\", \"precio_unitario\"]]`.\n"
+        "- Por etiqueta con `.loc`, por posición con `.iloc`."
+    ),
+    code(
+        "import pandas as pd\n"
+        'df = pd.read_csv("datos/materiales.csv")\n\n'
+        "# varias columnas:\n"
+        'print(df[["material", "precio_unitario"]].head(3))\n\n'
+        "# .iloc[fila, columna] por posición (la primera fila):\n"
+        "print(df.iloc[0])\n\n"
+        "# .loc para filtrar y elegir columnas a la vez:\n"
+        'df.loc[df["categoria"] == "arido", ["material", "cantidad"]]'
+    ),
+    md(
+        "## Filtrar con varias condiciones\n\n"
+        "Se combinan con `&` (y) y `|` (o). ⚠️ Cada condición **entre paréntesis**."
+    ),
+    code(
+        "import pandas as pd\n"
+        'df = pd.read_csv("datos/materiales.csv")\n\n'
+        'caros_acabado = df[(df["categoria"] == "acabado") & (df["precio_unitario"] > 20)]\n'
+        "caros_acabado"
+    ),
+    md(
+        "## Crear una columna calculada y ordenar\n\n"
+        "Calculemos el **coste** (`precio_unitario * cantidad`) y ordenemos de mayor a menor "
+        "con `sort_values`:"
     ),
     code(
         "import pandas as pd\n"
         'df = pd.read_csv("datos/materiales.csv")\n\n'
         'df["coste"] = df["precio_unitario"] * df["cantidad"]\n'
-        'df[["material", "coste"]]'
+        'df.sort_values("coste", ascending=False)[["material", "coste"]].head()'
     ),
-    md("## Agrupar y resumir\n\nCoste total por categoría, con `groupby`:"),
+    md(
+        "## Agrupar y resumir\n\n"
+        "`groupby` agrupa filas que comparten un valor. Con `.agg` pedimos **varios** "
+        "resúmenes a la vez:"
+    ),
     code(
         "import pandas as pd\n"
         'df = pd.read_csv("datos/materiales.csv")\n'
         'df["coste"] = df["precio_unitario"] * df["cantidad"]\n\n'
-        'por_categoria = df.groupby("categoria")["coste"].sum()\n'
-        "print(por_categoria)\n\n"
-        'total = df["coste"].sum()\n'
-        'print(f"Coste total de la obra: {total} €")'
+        "resumen = df.groupby(\"categoria\").agg(\n"
+        '    n_materiales=("material", "count"),\n'
+        '    coste_total=("coste", "sum"),\n'
+        '    precio_medio=("precio_unitario", "mean"),\n'
+        ")\n"
+        "resumen"
     ),
     md(
-        "🔧 **Os toca:** mostrad solo los materiales cuyo `coste` sea mayor que 5000 €."
+        "Y `value_counts()` cuenta cuántas veces aparece cada valor de una columna:"
+    ),
+    code(
+        "import pandas as pd\n"
+        'df = pd.read_csv("datos/materiales.csv")\n'
+        'df["categoria"].value_counts()'
+    ),
+    md(
+        "## Datos faltantes\n\n"
+        "En la vida real las tablas tienen huecos (`NaN`). `isna()` los detecta y `fillna()` "
+        "los rellena. Lo simulamos borrando un precio:"
+    ),
+    code(
+        "import pandas as pd\n"
+        "import numpy as np\n"
+        'df = pd.read_csv("datos/materiales.csv")\n\n'
+        "df.loc[0, \"precio_unitario\"] = np.nan   # creamos un hueco\n"
+        'print("¿Cuántos huecos por columna?")\n'
+        "print(df.isna().sum())\n\n"
+        "# rellenar con el precio medio:\n"
+        'df["precio_unitario"] = df["precio_unitario"].fillna(df["precio_unitario"].mean())\n'
+        'print("\\nDespués de rellenar:", df.isna().sum().sum(), "huecos")'
+    ),
+    md(
+        "## Combinar dos tablas con `merge`\n\n"
+        "A menudo la información está repartida en varias tablas. `merge` las une por una "
+        "columna común. Aquí añadimos el responsable de cada categoría:"
+    ),
+    code(
+        "import pandas as pd\n"
+        'df = pd.read_csv("datos/materiales.csv")\n\n'
+        "responsables = pd.DataFrame({\n"
+        '    "categoria": ["arido", "acabado", "estructura"],\n'
+        '    "responsable": ["Ana", "Luis", "Carmen"],\n'
+        "})\n\n"
+        'fusion = df.merge(responsables, on="categoria", how="left")\n'
+        'fusion[["material", "categoria", "responsable"]].head(8)'
+    ),
+    md(
+        "🔧 **Os toca:** mostrad, ordenados de mayor a menor coste, solo los materiales cuyo "
+        "`coste` sea mayor que 5000 €."
     ),
     ex(
         "import pandas as pd\n"
@@ -150,15 +223,17 @@ M10 = [
         "import pandas as pd\n"
         'df = pd.read_csv("datos/materiales.csv")\n'
         'df["coste"] = df["precio_unitario"] * df["cantidad"]\n'
-        'caros = df[df["coste"] > 5000]\n'
+        'caros = df[df["coste"] > 5000].sort_values("coste", ascending=False)\n'
         "caros",
     ),
     md(
         "## 💡 Lo que habéis aprendido\n"
-        "- `pd.read_csv(ruta)` carga una tabla en un **DataFrame**.\n"
-        "- `df[\"columna\"]` selecciona una columna; `df[df[\"col\"] == x]` filtra filas.\n"
-        "- `df[\"nueva\"] = ...` crea una columna calculada.\n"
-        "- `df.groupby(...)` agrupa y resume."
+        "- Explorar: `.describe()`, `.dtypes`, `.value_counts()`.\n"
+        "- Seleccionar: `df[[...]]`, `.loc` (etiqueta) y `.iloc` (posición).\n"
+        "- Filtrar con varias condiciones: `(cond1) & (cond2)`.\n"
+        "- Ordenar: `sort_values`. Columna calculada: `df[\"nueva\"] = ...`.\n"
+        "- Resumir: `groupby(...).agg(...)`.\n"
+        "- Huecos: `isna()`, `fillna()`. Unir tablas: `merge`."
     ),
 ]
 
@@ -176,18 +251,42 @@ M11 = [
         'df["coste"] = df["precio_unitario"] * df["cantidad"]\n'
         "df.head()"
     ),
-    md("## Gráfico de barras\n\nCoste por material:"),
+    md(
+        "## Gráfico de barras (con personalización)\n\n"
+        "Coste por material. De paso, vemos cómo poner color, rejilla y rotar las etiquetas:"
+    ),
     code(
         "import pandas as pd\n"
         "import matplotlib.pyplot as plt\n"
         'df = pd.read_csv("datos/materiales.csv")\n'
         'df["coste"] = df["precio_unitario"] * df["cantidad"]\n\n'
         "plt.figure(figsize=(9, 4))\n"
-        'plt.bar(df["material"], df["coste"])\n'
+        'plt.bar(df["material"], df["coste"], color="steelblue")\n'
         'plt.title("Coste por material")\n'
         'plt.ylabel("Coste (€)")\n'
-        "plt.xticks(rotation=45, ha=\"right\")\n"
+        'plt.xticks(rotation=45, ha="right")\n'
+        'plt.grid(axis="y", alpha=0.3)\n'
         "plt.tight_layout()\n"
+        "plt.show()"
+    ),
+    md(
+        "## Gráfico de líneas con marcadores y leyenda\n\n"
+        "Las líneas sirven para mostrar una evolución. Simulamos el avance (%) de dos obras "
+        "a lo largo de 6 meses:"
+    ),
+    code(
+        "import matplotlib.pyplot as plt\n\n"
+        "meses = [1, 2, 3, 4, 5, 6]\n"
+        "obra_a = [5, 18, 30, 52, 70, 90]\n"
+        "obra_b = [10, 22, 28, 40, 65, 80]\n\n"
+        "plt.figure(figsize=(8, 4))\n"
+        'plt.plot(meses, obra_a, marker="o", label="Puente Norte")\n'
+        'plt.plot(meses, obra_b, marker="s", linestyle="--", label="Túnel Sur")\n'
+        'plt.title("Avance de obra")\n'
+        'plt.xlabel("Mes")\n'
+        'plt.ylabel("Avance (%)")\n'
+        "plt.legend()\n"
+        "plt.grid(alpha=0.3)\n"
         "plt.show()"
     ),
     md("## Histograma\n\nDistribución de los precios unitarios:"),
@@ -202,22 +301,61 @@ M11 = [
         'plt.ylabel("Número de materiales")\n'
         "plt.show()"
     ),
-    md("## Nube de puntos\n\n¿Hay relación entre cantidad y coste?"),
+    md("## Nube de puntos\n\n¿Hay relación entre cantidad y coste? El tamaño del punto = precio:"),
     code(
         "import pandas as pd\n"
         "import matplotlib.pyplot as plt\n"
         'df = pd.read_csv("datos/materiales.csv")\n'
         'df["coste"] = df["precio_unitario"] * df["cantidad"]\n\n'
         "plt.figure(figsize=(7, 4))\n"
-        'plt.scatter(df["cantidad"], df["coste"])\n'
-        'plt.title("Cantidad vs coste")\n'
+        'plt.scatter(df["cantidad"], df["coste"],\n'
+        '            s=df["precio_unitario"] * 3, alpha=0.6, color="darkorange")\n'
+        'plt.title("Cantidad vs coste (tamaño = precio)")\n'
         'plt.xlabel("Cantidad")\n'
         'plt.ylabel("Coste (€)")\n'
         "plt.show()"
     ),
     md(
-        "🔧 **Os toca:** dibujad un gráfico de barras del **coste total por categoría** "
-        "(pista: usad el `groupby` del módulo anterior y luego `.plot(kind=\"bar\")`)."
+        "## Varias gráficas en una figura: `subplots`\n\n"
+        "`plt.subplots` crea una rejilla de gráficos. Devuelve la figura y los ejes (`ax`), "
+        "y dibujamos en cada `ax` por separado:"
+    ),
+    code(
+        "import pandas as pd\n"
+        "import matplotlib.pyplot as plt\n"
+        'df = pd.read_csv("datos/materiales.csv")\n'
+        'df["coste"] = df["precio_unitario"] * df["cantidad"]\n'
+        'por_cat = df.groupby("categoria")["coste"].sum().sort_values()\n\n'
+        "fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))\n\n"
+        'ax1.barh(por_cat.index, por_cat.values, color="seagreen")\n'
+        'ax1.set_title("Coste por categoría")\n'
+        'ax1.set_xlabel("Coste (€)")\n\n'
+        'ax2.pie(por_cat.values, labels=por_cat.index, autopct="%1.0f%%")\n'
+        'ax2.set_title("Reparto del coste")\n\n'
+        "fig.tight_layout()\n"
+        "plt.show()"
+    ),
+    md(
+        "## Guardar una figura\n\n"
+        "Con `savefig` guardamos el gráfico como imagen (aquí, en el navegador). Después "
+        "podéis descargarla desde el panel de archivos."
+    ),
+    code(
+        "import pandas as pd\n"
+        "import matplotlib.pyplot as plt\n"
+        'df = pd.read_csv("datos/materiales.csv")\n'
+        'df["coste"] = df["precio_unitario"] * df["cantidad"]\n\n'
+        "plt.figure(figsize=(8, 4))\n"
+        'plt.bar(df["material"], df["coste"], color="steelblue")\n'
+        'plt.xticks(rotation=45, ha="right")\n'
+        "plt.tight_layout()\n"
+        'plt.savefig("coste_materiales.png", dpi=120)\n'
+        'print("Guardado como coste_materiales.png")\n'
+        "plt.show()"
+    ),
+    md(
+        "🔧 **Os toca:** dibujad un gráfico de barras **horizontal** (`plt.barh`) del coste "
+        "total por categoría, ordenado de menor a mayor."
     ),
     ex(
         "import pandas as pd\n"
@@ -229,25 +367,32 @@ M11 = [
         "import matplotlib.pyplot as plt\n"
         'df = pd.read_csv("datos/materiales.csv")\n'
         'df["coste"] = df["precio_unitario"] * df["cantidad"]\n\n'
-        'por_categoria = df.groupby("categoria")["coste"].sum()\n'
-        'por_categoria.plot(kind="bar", title="Coste por categoría")\n'
-        'plt.ylabel("Coste (€)")\n'
+        'por_cat = df.groupby("categoria")["coste"].sum().sort_values()\n'
+        "plt.barh(por_cat.index, por_cat.values)\n"
+        'plt.xlabel("Coste (€)")\n'
+        'plt.title("Coste por categoría")\n'
         "plt.tight_layout()\n"
         "plt.show()",
     ),
     md(
         "## 💡 Lo que habéis aprendido\n"
-        "- `import matplotlib.pyplot as plt`.\n"
-        "- `plt.bar`, `plt.hist`, `plt.scatter` para distintos gráficos.\n"
-        "- Títulos y ejes: `plt.title`, `plt.xlabel`, `plt.ylabel`.\n"
-        "- `plt.show()` muestra el gráfico; Pandas también sabe dibujar con `.plot()`."
+        "- Gráficos: `plt.bar` / `barh`, `plt.plot` (líneas), `plt.hist`, `plt.scatter`, `pie`.\n"
+        "- Personalizar: `color`, `marker`, `linestyle`, `alpha`, `grid`, `legend`.\n"
+        "- Varias gráficas: `fig, axes = plt.subplots(...)` y se dibuja en cada `ax`.\n"
+        "- Guardar: `plt.savefig(\"archivo.png\")`.\n"
+        "- Pandas también dibuja directamente con `.plot()`."
     ),
 ]
 
 # --- 12 Simulacion ----------------------------------------------------------
 M12 = [
     md(
-        "# 12 · Simulación numérica (Monte Carlo)\n\n"
+        "# 12 · Simulación numérica\n\n"
+        "En este módulo veremos dos enfoques muy usados en ingeniería:\n"
+        "1. **Monte Carlo** — repetir un cálculo con valores al azar para ver la incertidumbre.\n"
+        "2. **Solvers con SciPy** — resolver ecuaciones que no se pueden despejar a mano "
+        "(sistemas lineales, ecuaciones no lineales, ecuaciones diferenciales).\n\n"
+        "## Parte 1 · Método de Monte Carlo\n\n"
         "En ingeniería, muchos datos no son exactos: la resistencia de un material, una "
         "carga, una medida... varían. El **método de Monte Carlo** consiste en **repetir "
         "muchas veces** un cálculo con valores al azar para ver el abanico de resultados "
@@ -325,11 +470,113 @@ M12 = [
         'print(f"Probabilidad: {supera.mean()*100:.1f} %")',
     ),
     md(
+        "## Parte 2 · Solvers con SciPy\n\n"
+        "**SciPy** es la caja de herramientas científica de Python. Trae *solvers*: "
+        "algoritmos que resuelven ecuaciones por nosotros. Lo instalamos (puede tardar unos "
+        "segundos):"
+    ),
+    code("%pip install scipy"),
+    md(
+        "### a) Sistema de ecuaciones lineales — `scipy.linalg.solve`\n\n"
+        "Modelamos un edificio de 3 plantas como 3 muelles apilados (rigidez `k`). Bajo unas "
+        "fuerzas horizontales `F`, los desplazamientos `u` cumplen `K · u = F`, donde `K` es "
+        "la **matriz de rigidez**. En vez de despejar a mano, dejamos que SciPy lo resuelva:"
+    ),
+    code(
+        "import numpy as np\n"
+        "from scipy.linalg import solve\n\n"
+        "k = 100.0   # rigidez de cada planta (kN/m)\n"
+        "# Matriz de rigidez de 3 muelles en serie:\n"
+        "K = np.array([\n"
+        "    [2*k, -k,   0 ],\n"
+        "    [-k,  2*k, -k ],\n"
+        "    [ 0,  -k,   k ],\n"
+        "])\n"
+        "F = np.array([10.0, 10.0, 10.0])   # fuerza en cada planta (kN)\n\n"
+        "u = solve(K, F)   # desplazamientos (m)\n"
+        "for i, despl in enumerate(u, start=1):\n"
+        '    print(f"Planta {i}: {despl*1000:.1f} mm")'
+    ),
+    md(
+        "### b) Ecuación no lineal — `scipy.optimize.brentq`\n\n"
+        "Un caso clásico de hidráulica: el **calado normal** `y` en un canal rectangular se "
+        "obtiene de la fórmula de Manning\n\n"
+        "$$Q = \\dfrac{1}{n}\\,(b\\,y)\\,\\left(\\dfrac{b\\,y}{b+2y}\\right)^{2/3}\\sqrt{S}$$\n\n"
+        "No se puede despejar `y` a mano. Definimos `f(y) = caudal(y) - Q` y buscamos su raíz "
+        "(el valor de `y` que la anula) con `brentq`:"
+    ),
+    code(
+        "import numpy as np\n"
+        "from scipy.optimize import brentq\n\n"
+        "n = 0.013    # rugosidad (hormigón)\n"
+        "b = 2.0      # ancho del canal (m)\n"
+        "S = 0.001    # pendiente (m/m)\n"
+        "Q = 3.0      # caudal objetivo (m^3/s)\n\n"
+        "def desajuste(y):\n"
+        "    A = b * y                 # área mojada\n"
+        "    P = b + 2 * y             # perímetro mojado\n"
+        "    R = A / P                 # radio hidráulico\n"
+        "    caudal = (1 / n) * A * R**(2/3) * np.sqrt(S)\n"
+        "    return caudal - Q\n\n"
+        "# Buscamos la raíz entre 0.01 m y 5 m:\n"
+        "y = brentq(desajuste, 0.01, 5.0)\n"
+        'print(f"Calado normal: {y:.3f} m")'
+    ),
+    md(
+        "### c) Ecuación diferencial — `scipy.integrate.solve_ivp`\n\n"
+        "El **fraguado del hormigón** libera calor; una losa se enfría según la ley de "
+        "Newton: `dT/dt = -k (T - T_amb)`. `solve_ivp` integra esta ecuación en el tiempo a "
+        "partir de la temperatura inicial:"
+    ),
+    code(
+        "import numpy as np\n"
+        "import matplotlib.pyplot as plt\n"
+        "from scipy.integrate import solve_ivp\n\n"
+        "k = 0.08      # coeficiente de enfriamiento (1/h)\n"
+        "T_amb = 18.0  # temperatura ambiente (°C)\n\n"
+        "def enfriamiento(t, T):\n"
+        "    return -k * (T - T_amb)\n\n"
+        "# de t=0 a t=48 h, partiendo de 60 °C:\n"
+        "t_eval = np.linspace(0, 48, 200)\n"
+        "sol = solve_ivp(enfriamiento, [0, 48], [60.0], t_eval=t_eval)\n\n"
+        "plt.figure(figsize=(8, 4))\n"
+        'plt.plot(sol.t, sol.y[0], color="firebrick")\n'
+        'plt.axhline(T_amb, color="gray", linestyle="--", label="ambiente")\n'
+        'plt.title("Enfriamiento de la losa de hormigón")\n'
+        'plt.xlabel("Tiempo (h)")\n'
+        'plt.ylabel("Temperatura (°C)")\n'
+        "plt.legend()\n"
+        "plt.show()"
+    ),
+    md(
+        "🔧 **Os toca:** usando `brentq`, calculad el calado del mismo canal pero para un "
+        "caudal mayor, `Q = 6` m³/s. ¿El calado sube o baja?"
+    ),
+    ex(
+        "import numpy as np\n"
+        "from scipy.optimize import brentq\n"
+        "# Vuestro código aquí (adaptad la función desajuste con Q = 6)\n",
+        "import numpy as np\n"
+        "from scipy.optimize import brentq\n\n"
+        "n, b, S, Q = 0.013, 2.0, 0.001, 6.0\n\n"
+        "def desajuste(y):\n"
+        "    A = b * y\n"
+        "    R = A / (b + 2 * y)\n"
+        "    return (1 / n) * A * R**(2/3) * np.sqrt(S) - Q\n\n"
+        "y = brentq(desajuste, 0.01, 5.0)\n"
+        'print(f"Calado: {y:.3f} m")',
+    ),
+    md(
         "## 💡 Lo que habéis aprendido\n"
-        "- Monte Carlo = repetir un cálculo con valores aleatorios para ver la dispersión.\n"
-        "- `rng.normal(media, desv, size=N)` genera N valores aleatorios.\n"
-        "- `(condicion).mean()` da la **proporción** de casos que la cumplen (una probabilidad).\n"
-        "- Un histograma muestra el abanico de resultados."
+        "**Monte Carlo:**\n"
+        "- Repetir un cálculo con valores aleatorios (`rng.normal`) para ver la dispersión.\n"
+        "- `(condicion).mean()` da la **proporción** de casos que la cumplen (probabilidad).\n\n"
+        "**Solvers de SciPy:**\n"
+        "- `scipy.linalg.solve(K, F)` resuelve sistemas lineales `K·u = F`.\n"
+        "- `scipy.optimize.brentq(f, a, b)` encuentra la raíz de una ecuación no lineal.\n"
+        "- `scipy.integrate.solve_ivp(f, [t0, t1], [y0])` integra ecuaciones diferenciales.\n\n"
+        "> Estos solvers son la base del cálculo en ingeniería: estructuras, hidráulica, "
+        "térmica... Python os deja centraros en el problema, no en el algoritmo."
     ),
 ]
 

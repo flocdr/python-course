@@ -19,7 +19,7 @@ couvre qu'une partie, le reste sert d'auto-formation.
 
 ## Stack disponible dans Pyodide
 
-stdlib complète, `numpy`, `pandas`, `matplotlib`, `scikit-learn`, `beautifulsoup4` (parsing).
+stdlib complète, `numpy`, `pandas`, `matplotlib`, `scipy`, `scikit-learn`, `beautifulsoup4` (parsing).
 Installation côté navigateur via `%pip install …` (piplite) quand nécessaire.
 
 ## Arborescence
@@ -55,9 +55,9 @@ scripts/build_notebooks.py   # générateur (source de vérité des notebooks)
 | # | Notebook | Contenu |
 |---|----------|---------|
 | 09 | numpy | Arrays, calcul vectorisé, slicing, agrégations |
-| 10 | pandas | `DataFrame`, lire `materiales.csv`, filtrer, grouper |
-| 11 | visualizacion | matplotlib + `df.plot` : barres, courbes, histogrammes, nuages |
-| 12 | simulacion | Monte Carlo : flèche d'une poutre avec `E` aléatoire, proba de dépassement |
+| 10 | pandas | `DataFrame` : explorer (describe), `.loc`/`.iloc`, filtres multiples, tri, `groupby.agg`, valeurs manquantes, `merge` |
+| 11 | visualizacion | matplotlib : barres, lignes, histogrammes, nuages, `subplots`, camembert, savefig + personnalisation |
+| 12 | simulacion | Monte Carlo (flèche de poutre) **+ solveurs SciPy** : système linéaire (`linalg.solve`), équation non linéaire (Manning, `brentq`), EDO (`solve_ivp`) |
 | 13 | machine_learning | scikit-learn : classification des fleurs d'iris (`load_iris`, jeu intégré) |
 | 14 | web_scraping | BeautifulSoup sur `ejemplo_obra.html` embarqué |
 
