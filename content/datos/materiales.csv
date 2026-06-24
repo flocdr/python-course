@@ -1,0 +1,13 @@
+material,categoria,precio_unitario,cantidad,unidad
+cemento,aglomerante,8.0,120,saco
+arena,arido,5.0,300,m3
+grava,arido,6.0,250,m3
+agua,liquido,1.0,80,m3
+acero,estructura,950.0,15,tonelada
+ladrillo,muro,0.4,8000,unidad
+madera,encofrado,12.0,200,tabla
+yeso,acabado,7.0,90,saco
+pintura,acabado,25.0,60,bidon
+cable,electricidad,2.5,1500,metro
+tuberia,fontaneria,9.0,400,metro
+vidrio,acabado,40.0,75,m2
